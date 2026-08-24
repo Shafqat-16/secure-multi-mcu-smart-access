@@ -1,0 +1,56 @@
+# Build artifacts
+build/
+*.o
+*.elf
+*.hex
+*.bin
+*.map
+/*/tests/build/
+
+# Zephyr / nRF Connect SDK
+**/build/
+**/.west/
+zephyr/
+*.uf2
+
+# ESP-IDF
+sdkconfig
+sdkconfig.old
+managed_components/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+htmlcov/
+.coverage
+
+# Flutter / Dart
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/build/
+mobile/pubspec.lock
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/android/.gradle/
+mobile/android/local.properties
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Secrets -- never commit real credentials
+*.env
+.env.local
+**/secrets.json
+**/cloud_config.json
+**/*.pem
+**/*.key
+!**/*.example.*
