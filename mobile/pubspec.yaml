@@ -1,0 +1,58 @@
+name: mobile
+description: >
+  Companion mobile app for the Secure Multi-MCU Smart Access System.
+  Speaks the custom BLE GATT protocol exposed by the nRF52840 firmware
+  (see /docs/ble_gatt_reference.md) to authenticate against a paired
+  lock and issue signed lock/unlock commands.
+publish_to: 'none'
+version: 0.1.0
+
+# Targeting a recent stable Flutter 3.x / Dart 3.x toolchain with sound
+# null-safety. NOT verified against an installed SDK in this environment
+# -- see README.md "Build status" section before assuming this resolves
+# or compiles as-is.
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management: ChangeNotifier-based ViewModels + Provider/Consumer
+  # widgets. Chosen for minimal boilerplate and because the project brief
+  # states no stronger preference (bloc/riverpod would be equally valid).
+  provider: ^6.1.2
+
+  # BLE central role (scan/connect/discover/read/write/subscribe). All
+  # usage is confined to lib/services/ble/ble_manager.dart -- no other
+  # file in the app imports this package directly.
+  flutter_reactive_ble: ^5.3.1
+
+  # Encrypted at-rest storage for the per-device pairing key established
+  # during the one-time pairing flow (Keychain on iOS, Keystore-backed
+  # EncryptedSharedPreferences on Android).
+  flutter_secure_storage: ^9.2.2
+
+  # SHA-256 / HMAC-SHA256 primitives. HKDF-SHA256 is NOT provided by this
+  # package and is implemented on top of it in lib/protocol/hkdf.dart.
+  crypto: ^3.0.3
+
+  # Human-readable date/time formatting for event history timestamps.
+  intl: ^0.19.0
+
+  cupertino_icons: ^1.0.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Enables pure-Dart (non-widget) tests in test/protocol/ to use
+  # package:test directly, matching the style already used by the C/Python
+  # sides of this project.
+  test: ^1.25.2
+
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,29 @@
+{
+  "_comment": "EXAMPLE ONLY. Placeholder values -- never commit real credentials, endpoints or device secrets to source control. A real deployment loads these fields from environment variables (e.g. via Zephyr's Kconfig prompt-at-build or a runtime settings partition) or a secrets manager (e.g. nRF Cloud device provisioning, AWS IoT Device Defender, or a self-hosted vault), never from a checked-in file like this one.",
+
+  "broker_host": "mqtt.example-broker.invalid",
+  "broker_port": 8883,
+  "use_tls": true,
+
+  "topic_prefix": "smartlock/site-0001/gateway",
+  "device_id": "nrf9160-DEMO0000",
+
+  "client_id_env_var": "CLOUD_MQTT_CLIENT_ID",
+  "client_cert_env_var": "CLOUD_MQTT_CLIENT_CERT_PEM",
+  "client_key_env_var": "CLOUD_MQTT_CLIENT_KEY_PEM",
+  "ca_cert_env_var": "CLOUD_MQTT_CA_CERT_PEM",
+
+  "keepalive_seconds": 60,
+  "reconnect_backoff_ms": 5000,
+
+  "_topics": {
+    "heartbeat": "<topic_prefix>/heartbeat",
+    "security_event": "<topic_prefix>/event/security",
+    "access_event": "<topic_prefix>/event/access",
+    "telemetry": "<topic_prefix>/telemetry",
+    "device_info": "<topic_prefix>/info/device",
+    "firmware_info": "<topic_prefix>/info/firmware",
+    "config_ack": "<topic_prefix>/config/ack",
+    "config_command_subscribe": "<topic_prefix>/config/set"
+  }
+}

@@ -1,0 +1,7 @@
+# Host-side simulation / tooling dependencies.
+#
+# Deliberately minimal: everything in simulation/ and tools/ is built on
+# the Python standard library (struct, hmac, hashlib, dataclasses, enum,
+# queue, argparse, random, json). pytest is the only third-party
+# dependency, used purely for test collection/assertions/fixtures.
+pytest>=7

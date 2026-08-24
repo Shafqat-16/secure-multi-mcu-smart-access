@@ -72,11 +72,32 @@ typedef struct msg_lock_command {
 } msg_lock_command_t;
 
 /* ---- MSG_LOCK_STATUS -------------------------------------------------- */
+/**
+ * `state` carries whichever state space the SENDER owns and is only
+ * meaningful to a consumer that knows that sender:
+ *   - nRF52840 -> mobile app (BLE Lock Status characteristic): an
+ *     access_control_state_t value (see nrf52840/access_control/access_control_sm.h).
+ *   - ESP32 -> nRF52840 (UART link): an esp32 lock_state_t value (see
+ *     esp32/safety/lock_sm.h), carried for diagnostics/logging only.
+ * `reason`, by contrast, is a stable cross-MCU contract on the ESP32 ->
+ * nRF52840 link: it is always one of actuator_result_t below, so the
+ * nRF52840 can decide which access_control_event_t to raise without
+ * needing to know the ESP32's internal state numbering.
+ */
 typedef struct msg_lock_status {
-    uint8_t  state;         /* access_control_state_t (or esp32 lock_state_t) */
-    uint8_t  reason;        /* enum describing why the state changed */
+    uint8_t  state;
+    uint8_t  reason;
     uint32_t request_id;    /* echoes the triggering command, 0 if spontaneous */
 } msg_lock_status_t;
+
+/** ESP32 -> nRF52840 actuator outcome, carried in msg_lock_status_t.reason. */
+typedef enum actuator_result {
+    ACTUATOR_RESULT_SUCCESS = 0, /* commanded transition completed (now UNLOCKED or LOCKED) */
+    ACTUATOR_RESULT_TIMEOUT = 1, /* motor/actuator did not confirm within the bounded timeout */
+    ACTUATOR_RESULT_FAULT   = 2, /* actuator or sensor hardware fault */
+    ACTUATOR_RESULT_JAMMED  = 3, /* commanded/sensed state disagreement (e.g. door open while locking) */
+    ACTUATOR_RESULT_REJECTED = 4, /* command failed ESP32-side validation, never attempted */
+} actuator_result_t;
 
 /* ---- MSG_DOOR_STATUS --------------------------------------------------- */
 typedef struct msg_door_status {

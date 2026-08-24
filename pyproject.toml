@@ -1,0 +1,14 @@
+[project]
+name = "multi-mcu-host-tools"
+version = "0.1.0"
+description = "Host-side simulation, fault-injection test suite and developer tooling for the Secure Multi-MCU Smart Access System."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+# Repo root on sys.path so tests/modules can use fully-qualified imports
+# like `from tools.protocol_test.mcu_protocol import ...` regardless of
+# which directory pytest is invoked from.
+pythonpath = ["."]
+testpaths = ["simulation", "tools"]
+python_files = ["test_*.py"]
+addopts = "-ra"

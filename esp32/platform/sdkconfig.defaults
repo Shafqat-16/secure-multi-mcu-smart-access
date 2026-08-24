@@ -1,0 +1,58 @@
+# sdkconfig.defaults for the ESP32 lock-actuator subsystem.
+#
+# *** NOT BUILD-VERIFIED IN THIS ENVIRONMENT *** -- these are the option
+# names/values a real `idf.py set-target esp32 && idf.py menuconfig`
+# workflow would seed as defaults; no ESP-IDF toolchain has processed
+# this file in this session (see esp32/README.md). Regenerate the full
+# sdkconfig on real hardware and treat this as a starting point.
+
+# --- Partition table: use the custom table below instead of the
+# single-factory-app default, so OTA (owned by nRF9160 distribution +
+# this device's own apply step) has the two-app-slot room it needs. ---
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+
+# --- OTA ---
+# Two OTA app slots (ota_0/ota_1) + otadata, matching partitions.csv.
+# App rollback protects against a bad OTA image bricking the lock: if
+# the new image doesn't explicitly mark itself valid within
+# CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE's window, the bootloader reverts
+# to the previous slot on the next boot.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+CONFIG_APP_ROLLBACK_ENABLE=y
+
+# --- NVS (see storage/local_event_buffer.h: real target persists the
+# local diagnostics ring buffer here under the "evtlog" namespace). ---
+CONFIG_NVS_ENCRYPTION=n  # design target: revisit once the project's key
+                          # provisioning story (see nrf52840/security/)
+                          # extends to the ESP32; not enabled by default
+                          # here to avoid implying a security property
+                          # that hasn't been implemented on this target.
+
+# --- Power management (see power.h design-intent comments). Enabling
+# CONFIG_PM_ENABLE is what makes esp_pm_lock_acquire/release meaningful;
+# automatic light-sleep itself is left OFF by default pending real
+# hardware validation that light-sleep doesn't add unacceptable latency
+# to actuator/safety response times. ---
+CONFIG_PM_ENABLE=y
+CONFIG_FREERTOS_USE_TICKLESS_IDLE=n
+
+# --- FreeRTOS ---
+# Matches app_main.c's five application tasks (Safety/Actuator/
+# Communication/Sensor/Diagnostics) plus ESP-IDF's own system tasks;
+# configMAX_PRIORITIES must stay large enough for the configMAX_PRIORITIES-N
+# spacing app_main.c uses between them.
+CONFIG_FREERTOS_HZ=1000
+
+# --- Watchdogs ---
+# Task watchdog covers SafetyTask specifically: if SafetyTask ever fails
+# to tick, that is exactly the class of fault this subsystem exists to
+# prevent, so it must trigger a reset (which lock_sm.c's
+# booted_after_watchdog_reset path is designed to recover safely from)
+# rather than silently hanging.
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+
+# --- Logging ---
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
