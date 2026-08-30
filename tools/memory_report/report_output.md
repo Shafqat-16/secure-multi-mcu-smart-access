@@ -33,7 +33,7 @@ These come from `tools/protocol_test/mcu_protocol.py`'s `*_MSG.WIRE_SIZE` consta
 
 ## In-memory `sizeof()` (GCC-verified on this host)
 
-Verified by compiling a generated probe with the real host `gcc` against the actual headers in `common/include/`, `nrf52840/access_control/`, `nrf52840/security/` and `nrf9160/cellular/` -- these are genuine compiler output, not hardcoded. Host toolchain: see `gcc --version` at report-generation time. Cross-compiler sizes for the ARM/Xtensa targets are expected to match (all fields are fixed-width stdint types with standard alignment) but were **not** independently verified by this run -- see the module docstring caveat.
+Verified by compiling a generated probe with the real host `gcc` against the actual headers in `common/include/`, `nrf52840/access_control/`, `nrf52840/security/`, `nrf9160/cellular/`, `nrf9160/telemetry/`, `nrf9160/alerts/`, `esp32/safety/` and `esp32/storage/` -- these are genuine compiler output, not hardcoded. Host toolchain: see `gcc --version` at report-generation time. Cross-compiler sizes for the ARM/Xtensa targets are expected to match (all fields are fixed-width stdint types with standard alignment) but were **not** independently verified by this run -- see the module docstring caveat.
 
 | Struct | sizeof (bytes) | Note |
 |---|---|---|
@@ -55,4 +55,9 @@ Verified by compiling a generated probe with the real host `gcc` against the act
 | `session_context_t` | 144 | nRF52840 secure session state (keys, nonces, sequence trackers). |
 | `access_control_t` | 32 | nRF52840 lock-workflow state machine instance. |
 | `cellular_sm_t` | 32 | nRF9160 cellular connectivity state machine instance. |
+| `telemetry_batcher_t` | 520 | nRF9160 event-prioritization/batching queue (HIGH/MEDIUM/LOW). |
+| `alert_manager_t` | 416 | nRF9160 HIGH-priority alert dedup/rate-limit table. |
+| `ota_context_t` | 56 | Shared OTA state machine instance (used by all three MCU targets). |
+| `lock_sm_t` | 32 | ESP32 lock/door state machine instance. |
+| `local_event_buffer_t` | 792 | ESP32 local event buffer (wraps event_log_t for offline diagnostics). |
 

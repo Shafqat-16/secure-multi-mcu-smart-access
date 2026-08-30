@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L /* for strnlen() */
 #include "cloud_client.h"
 #include <stdio.h>
 #include <string.h>

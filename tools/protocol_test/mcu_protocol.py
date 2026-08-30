@@ -251,6 +251,19 @@ class ConfigKey(IntEnum):
     TELEMETRY_BATCH_PERIOD_S = 6
 
 
+class ActuatorResult(IntEnum):
+    """Mirrors actuator_result_t in common/include/mcu_messages.h: carried
+    in msg_lock_status_t.reason on the ESP32 -> nRF52840 link only (the
+    `state` field there carries whichever state space the sender owns and
+    is not cross-MCU meaningful; `reason` is the stable contract)."""
+
+    SUCCESS = 0
+    TIMEOUT = 1
+    FAULT = 2
+    JAMMED = 3
+    REJECTED = 4
+
+
 # ---------------------------------------------------------------------------
 # Event types (mirrors event_type_t in common/include/event_log.h). Lives
 # here rather than a separate module because msg_event_t's `event_type`

@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L /* for strnlen() */
 #include "cloud_mock_transport.h"
 #include <string.h>
 

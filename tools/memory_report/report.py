@@ -58,6 +58,10 @@ COMMON_INCLUDE = REPO_ROOT / "common" / "include"
 NRF52840_ACCESS_CONTROL = REPO_ROOT / "nrf52840" / "access_control"
 NRF52840_SECURITY = REPO_ROOT / "nrf52840" / "security"
 NRF9160_CELLULAR = REPO_ROOT / "nrf9160" / "cellular"
+NRF9160_TELEMETRY = REPO_ROOT / "nrf9160" / "telemetry"
+NRF9160_ALERTS = REPO_ROOT / "nrf9160" / "alerts"
+ESP32_SAFETY = REPO_ROOT / "esp32" / "safety"
+ESP32_STORAGE = REPO_ROOT / "esp32" / "storage"
 
 sys.path.insert(0, str(REPO_ROOT)) if str(REPO_ROOT) not in sys.path else None
 from tools.protocol_test import mcu_protocol as proto  # noqa: E402
@@ -93,6 +97,11 @@ PROBE_STRUCTS: List[ProbeStruct] = [
     ProbeStruct("session_context_t", "session_context_t", "session.h", "nRF52840 secure session state (keys, nonces, sequence trackers)."),
     ProbeStruct("access_control_t", "access_control_t", "access_control_sm.h", "nRF52840 lock-workflow state machine instance."),
     ProbeStruct("cellular_sm_t", "cellular_sm_t", "cellular_sm.h", "nRF9160 cellular connectivity state machine instance."),
+    ProbeStruct("telemetry_batcher_t", "telemetry_batcher_t", "telemetry_batcher.h", "nRF9160 event-prioritization/batching queue (HIGH/MEDIUM/LOW)."),
+    ProbeStruct("alert_manager_t", "alert_manager_t", "alert_manager.h", "nRF9160 HIGH-priority alert dedup/rate-limit table."),
+    ProbeStruct("ota_context_t", "ota_context_t", "ota_sm.h", "Shared OTA state machine instance (used by all three MCU targets)."),
+    ProbeStruct("lock_sm_t", "lock_sm_t", "lock_sm.h", "ESP32 lock/door state machine instance."),
+    ProbeStruct("local_event_buffer_t", "local_event_buffer_t", "local_event_buffer.h", "ESP32 local event buffer (wraps event_log_t for offline diagnostics)."),
 ]
 
 _HEADER_TO_EXTRA_INCLUDE_DIR = {
@@ -100,6 +109,10 @@ _HEADER_TO_EXTRA_INCLUDE_DIR = {
     "session.h": NRF52840_SECURITY,
     "access_control_sm.h": NRF52840_ACCESS_CONTROL,
     "cellular_sm.h": NRF9160_CELLULAR,
+    "telemetry_batcher.h": NRF9160_TELEMETRY,
+    "alert_manager.h": NRF9160_ALERTS,
+    "lock_sm.h": ESP32_SAFETY,
+    "local_event_buffer.h": ESP32_STORAGE,
 }
 
 
@@ -225,8 +238,9 @@ def render_markdown(gcc_sizes: dict[str, int] | None, gcc_error: str | None) -> 
         lines.append(
             f"Verified by compiling a generated probe with the real host `gcc` against the "
             f"actual headers in `common/include/`, `nrf52840/access_control/`, "
-            f"`nrf52840/security/` and `nrf9160/cellular/` -- these are genuine compiler "
-            f"output, not hardcoded. Host toolchain: see `gcc --version` at report-generation "
+            f"`nrf52840/security/`, `nrf9160/cellular/`, `nrf9160/telemetry/`, "
+            f"`nrf9160/alerts/`, `esp32/safety/` and `esp32/storage/` -- these are genuine "
+            f"compiler output, not hardcoded. Host toolchain: see `gcc --version` at report-generation "
             f"time. Cross-compiler sizes for the ARM/Xtensa targets are expected to match "
             f"(all fields are fixed-width stdint types with standard alignment) but were **not** "
             f"independently verified by this run -- see the module docstring caveat."

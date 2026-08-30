@@ -1,6 +1,7 @@
 #include "test_framework.h"
 #include "cloud_client.h"
 #include "cloud_mock_transport.h"
+#include "event_log.h"
 #include <string.h>
 
 static void test_build_heartbeat(void)
