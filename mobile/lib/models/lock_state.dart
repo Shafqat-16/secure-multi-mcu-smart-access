@@ -57,28 +57,55 @@ enum LockState {
       };
 }
 
+/// Mirrors `actuator_result_t` in `common/include/mcu_messages.h`. That
+/// enum's canonical role is the ESP32 -> nRF52840 link (see the doc
+/// comment on `msg_lock_status_t` in that header), but the nRF52840
+/// forwards it verbatim into the `reason` byte of every BLE Lock Status
+/// notification that originates from an ESP32 actuator report
+/// (`device_app.c:handle_lock_status_from_esp32`); the other notification
+/// path (an immediate acknowledgement of a BLE-originated command, before
+/// the ESP32 has responded) sends `0`, which coincides with `success`
+/// here -- so this mapping is valid for every value this characteristic
+/// actually carries, not a guess.
+enum LockStatusReason {
+  success(0),
+  timeout(1),
+  fault(2),
+  jammed(3),
+  rejected(4);
+
+  const LockStatusReason(this.value);
+
+  final int value;
+
+  static LockStatusReason? fromValue(int value) {
+    for (final reason in LockStatusReason.values) {
+      if (reason.value == value) return reason;
+    }
+    return null;
+  }
+
+  String get displayName => switch (this) {
+        LockStatusReason.success => 'OK',
+        LockStatusReason.timeout => 'Actuator timeout',
+        LockStatusReason.fault => 'Actuator fault',
+        LockStatusReason.jammed => 'Jammed',
+        LockStatusReason.rejected => 'Rejected',
+      };
+}
+
 /// UI-facing wrapper around a decoded `LockStatusMessage`.
-///
-/// NOTE: `reason` is carried on the wire as an opaque `uint8_t` --
-/// `common/include/mcu_messages.h` documents it only as "enum describing
-/// why the state changed" without naming or numbering that enum anywhere
-/// in the headers available at the time this was written (it is not yet
-/// defined by the nRF52840 firmware side, or lives in a file not present
-/// in this checkout). This model therefore surfaces the raw byte rather
-/// than inventing meanings for it; screens display it as "reason code N".
-/// TODO(nrf52840 team): publish the canonical reason enum in
-/// `common/include/` so this can be replaced with a typed mapping.
 class LockStatus {
-  const LockStatus({required this.state, required this.reasonCode, required this.requestId});
+  const LockStatus({required this.state, required this.reason, required this.requestId});
 
   final LockState? state;
-  final int reasonCode;
+  final LockStatusReason? reason;
   final int requestId;
 
   factory LockStatus.fromMessage(LockStatusMessage message) {
     return LockStatus(
       state: LockState.fromValue(message.state),
-      reasonCode: message.reason,
+      reason: LockStatusReason.fromValue(message.reason),
       requestId: message.requestId,
     );
   }

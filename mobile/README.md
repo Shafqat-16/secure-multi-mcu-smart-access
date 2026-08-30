@@ -94,10 +94,11 @@ modeling lives in `docs/threat_model.md`.
   internally (by design, to keep storage errors distinct from
   authentication errors) -- `PairingScreen` wraps the call itself. Any
   future caller of `pair()` must do the same.
-- `DoorState`'s byte mapping is a documented provisional guess pending
-  firmware confirmation (see the doc comment in `lib/models/door_state.dart`).
-- `LockStatus.reasonCode` has no typed enum yet; the Diagnostics screen
-  shows it as a raw number.
+- `DoorState` and `LockStatus.reason` now mirror the firmware's real
+  `lock_door_state_t` / `actuator_result_t` enums (see the doc comments
+  in `lib/models/door_state.dart` / `lib/models/lock_state.dart`) --
+  both were provisional guesses in an earlier pass and were corrected
+  once the ESP32/nRF52840 code defining them was available.
 - Event timestamps are device-clock seconds, not wall-clock -- see
   `AccessEvent.rawTimestamp`'s doc comment before formatting them as a
   calendar date anywhere new.

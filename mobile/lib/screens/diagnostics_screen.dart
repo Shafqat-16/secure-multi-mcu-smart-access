@@ -40,7 +40,7 @@ class DiagnosticsScreen extends StatelessWidget {
           const Divider(),
           const Padding(padding: EdgeInsets.all(16), child: Text('Lock/Door/Battery', style: TextStyle(fontWeight: FontWeight.bold))),
           row('Lock state (raw)', lock.lockStatus?.state?.name ?? '--'),
-          row('Lock reason code', '${lock.lockStatus?.reasonCode ?? '--'}'),
+          row('Lock reason', lock.lockStatus?.reason?.displayName ?? '--'),
           row('Last request id', '${lock.lockStatus?.requestId ?? '--'}'),
           row('Door state (raw)', lock.doorState?.name ?? '--'),
           row('Battery percent (raw)', lock.batteryStatus?.percent?.toString() ?? 'unknown'),

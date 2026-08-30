@@ -19,6 +19,32 @@ machine (`common/include/ota_sm.h`).
 | `platform/` | nRF Connect SDK (Zephyr) application: `main.c`, MQTT cloud transport, OTA platform ops, `prj.conf` |
 | `tests/` | Host-side test suite (gcc + plain Makefile, no cmake) |
 
+## RTOS task architecture
+
+Exact priorities/stacks/periods as created in `platform/src/main.c`
+(design targets -- not measured on real hardware, see the build-status
+note below). Lower priority number = higher priority (Zephyr
+convention).
+
+| Task | Priority | Stack | Period / Trigger | Inputs | Outputs |
+|---|---|---|---|---|---|
+| **AlertTask** | 3 (highest) | 1024B | Event-driven + 500ms poll | UART gateway link events (`k_msgq`) | `alert_manager_raise()` -> event log + telemetry HIGH queue |
+| **CellularTask** | 5 | 2048B | 100ms | `lte_lc` event callback queue | `cellular_sm_handle_event()`/`_tick()` |
+| **CloudTask** | 6 | 4096B | 200ms | Telemetry batcher's ready batches/alerts | MQTT publish via `cloud_client`/`cloud_transport_mqtt` |
+| **TelemetryTask** | 7 | 1536B | 1000ms | MEDIUM/LOW sample submit queue | `telemetry_batcher_submit()`/`_tick()` |
+| **PowerTask** | 8 | 1024B | 1000ms | Telemetry batcher + cellular state | Cellular sleep/wake requests |
+| **OTATask** | 10 (lowest) | 4096B | 60s check + per-step delay | Cellular `CONNECTED` state | `ota_manager_process()` -- the one thread allowed to block for extended periods during a download |
+
+Synchronization: a single `k_mutex` guards every shared module instance
+touched by more than one task (e.g. `CloudTask` drains a
+`telemetry_batcher_t` that `TelemetryTask`/`AlertTask` also write to),
+held only per-call, never across blocking I/O; fixed-depth `k_msgq`
+queues decouple producer contexts (UART RX, periodic sampling) from
+each consumer task's own cadence, matching this project's no-unbounded-queues
+rule; `k_work_delayable` paces the OTA per-step loop so `OTATask` yields
+between steps instead of tight-polling. Full rationale in the header
+comment of `platform/src/main.c`.
+
 ## Bounded-retry and bounded-queue guarantees
 
 Two explicit project requirements this subsystem is built around:

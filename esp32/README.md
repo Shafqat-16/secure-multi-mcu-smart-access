@@ -52,10 +52,28 @@ unexpected reset) result in an unsafe physical state.
   explicitly a design target, not a measurement.
 - **`platform/`** -- ESP-IDF v5.x project skeleton: top-level and
   `main/` `CMakeLists.txt`, `main/app_main.c` wiring five FreeRTOS
-  tasks (`SafetyTask` > `ActuatorTask` > `CommunicationTask` >
-  `SensorTask` > `DiagnosticsTask`, highest to lowest priority) around
-  the modules above, `sdkconfig.defaults`, and a `partitions.csv`
-  sketch with OTA dual-app-slot + rollback notes.
+  tasks around the modules above, `sdkconfig.defaults`, and a
+  `partitions.csv` sketch with OTA dual-app-slot + rollback notes.
+
+### RTOS task architecture
+
+Exact priorities/stack sizes/periods as created in `main/app_main.c`
+(design targets -- see the honesty caveat below; not measured via
+FreeRTOS's stack high-water-mark tooling on real hardware):
+
+| Task | Priority | Stack | Period / Trigger | Inputs | Outputs | Sync |
+|---|---|---|---|---|---|---|
+| **SafetyTask** | `configMAX_PRIORITIES - 2` (highest app priority) | 3072B | ~75ms periodic (`SAFETY_TASK_PERIOD_MS`) | Door/actuator sensor state | `lock_sm_tick()` actuator-timeout synthesis, safety_monitor cross-checks | Reads state written by CommunicationTask/ActuatorTask/SensorTask; the one task allowed to preempt everything else |
+| **ActuatorTask** | `configMAX_PRIORITIES - 3` | 3072B | Event-driven (queue from CommunicationTask) | Validated lock/unlock commands | Drives the motor/LEDC, reports actuator confirmation/fault events | Queue from CommunicationTask; reports back via a queue SafetyTask/CommunicationTask read |
+| **CommunicationTask** | `configMAX_PRIORITIES - 4` | 4096B (frame decode/pack buffers are stack-resident) | Event-driven, blocks on the UART driver's event queue | Bytes from the nRF52840 UART link | Validated commands to ActuatorTask, `MSG_LOCK_STATUS`/`MSG_ACK`/`MSG_NACK` replies | UART driver event queue |
+| **SensorTask** | `configMAX_PRIORITIES - 5` | 2048B | Periodic (`SENSOR_TASK_POLL_PERIOD_MS`) | Raw door GPIO | Debounced door-position reading | None of its own; SafetyTask reads the result via `door_sensor_read()` |
+| **DiagnosticsTask** | `configMAX_PRIORITIES - 6` (lowest) | 2560B | Periodic (`DIAGNOSTICS_TASK_PERIOD_MS`, longest interval) | Local event log | Heartbeats, drains `local_event_buffer_t` | None -- lowest priority and longest period by design, since it's the least time-critical task |
+
+Why these five and not more: each owns a distinct timing domain or
+blocking resource (a hardware ISR/queue, a periodic safety tick, or a
+low-priority housekeeping loop) -- consistent with the same
+"no task for the sake of having more tasks" rule applied in
+`nrf52840/rtos/README.md`.
 
 ## Honesty caveat: what has and hasn't been build-verified here
 

@@ -1,0 +1,51 @@
+name: python-tests
+
+# Runs the Python host-side simulation, fault-injection, and tooling
+# test suite, plus a smoke run of the packet fuzzer and memory report
+# tool (the memory report shells out to gcc, which the runner has
+# preinstalled -- no vendor toolchain required).
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  pytest:
+    name: pytest (simulation + tools)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run pytest
+        run: pytest
+
+  fuzzer-smoke-test:
+    name: packet fuzzer smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fuzz decode_frame() for 5000 iterations, expect zero crashes
+        run: python -m tools.packet_fuzzer.fuzzer --iterations 5000
+
+  memory-report-smoke-test:
+    name: memory report smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate memory report (requires gcc, preinstalled on ubuntu-latest)
+        run: python -m tools.memory_report.report

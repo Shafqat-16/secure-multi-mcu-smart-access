@@ -44,8 +44,8 @@ Implemented in `nrf52840/power/power.h/.c` (host-tested,
 Implemented in `esp32/power/power.h/.c`.
 
 - **Idle**: the actuator and sensor polling tasks are tick-driven (see
-  `esp32/rtos` task table in `esp32/README.md`), not busy-waiting, so
-  the platform's own light/modem-sleep between ticks is available by
+  the RTOS task table in `esp32/README.md`), not busy-waiting, so the
+  platform's own light/modem-sleep between ticks is available by
   construction.
 - **Wi-Fi**: the ESP32 role in this project doesn't require Wi-Fi for
   its core actuator/sensor duties (all lock control goes over the UART

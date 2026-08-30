@@ -30,9 +30,10 @@ void main() {
       expect(DoorState.fromByte(200), DoorState.unknown);
     });
 
-    test('fromByte maps closed/open', () {
-      expect(DoorState.fromByte(0), DoorState.closed);
-      expect(DoorState.fromByte(1), DoorState.open);
+    test('fromByte maps unknown/closed/open per lock_door_state_t', () {
+      expect(DoorState.fromByte(0), DoorState.unknown);
+      expect(DoorState.fromByte(1), DoorState.closed);
+      expect(DoorState.fromByte(2), DoorState.open);
     });
   });
 

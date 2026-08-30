@@ -21,7 +21,7 @@ screens/   ---- reads from ----> state/ (ViewModels, ChangeNotifier)
                               flutter_reactive_ble  (only ble_manager.dart imports this)
 
 protocol/   ---- pure Dart, no Flutter imports, used by services/ble/* ----
-   mcu_frame.dart, crc16.dart, hkdf.dart, messages.dart, session.dart, sequence.dart
+   mcu_frame.dart, crc16.dart, hkdf.dart, messages.dart, session.dart, sequence.dart, byte_utils.dart
 ```
 
 Screens never hold business logic and never import

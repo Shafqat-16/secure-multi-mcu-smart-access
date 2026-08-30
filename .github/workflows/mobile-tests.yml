@@ -1,0 +1,38 @@
+name: mobile-tests
+
+# Builds and tests the Flutter app. Unlike the other two workflows, this
+# one was never actually run against a real Flutter SDK during
+# development (none was available in that environment -- see
+# mobile/README.md's "Build status" section). It is written to what a
+# real GitHub Actions runner with subosito/flutter-action provides;
+# expect this to need minor fixes on its first real run.
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["mobile/**"]
+  pull_request:
+    branches: [main, master]
+    paths: ["mobile/**"]
+
+jobs:
+  flutter-test:
+    name: flutter analyze + test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.19.0"
+          channel: "stable"
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Static analysis
+        run: flutter analyze
+      - name: Run widget/unit tests
+        run: flutter test
+      - name: Run pure-Dart protocol tests
+        run: dart test test/protocol test/models

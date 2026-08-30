@@ -10,6 +10,21 @@ project is the custom UART protocol, not GATT itself); its link to
 Esp32Device goes over a real `Transport` carrying encoded byte frames,
 so packet loss/duplication/corruption/replay fault injection on that hop
 is genuine wire-level fault injection, not a shortcut.
+
+Design note -- why the access-control lockout counter lives on the
+unlock-command path, not the BLE pairing handshake: authenticating a
+BLE session (proving you hold *a* valid pairing key) and authorizing a
+specific unlock (the access-control workflow) are different operations.
+`submit_unlock()` below is what feeds `AcEvent.AUTH_FAILURE` into the
+access-control state machine -- via `session.decode_command()` failing
+because no session is established, an unknown/wrong session key was
+used, or the credential was revoked mid-session -- exactly mirroring
+`nrf52840/ble/ble_command_handler.c`'s real C behavior. A failed
+`authenticate_step2()` (bad handshake proof) does NOT by itself touch
+`self.ac`; only a subsequent unlock attempt without a valid session
+does. See `docs/security_architecture.md`'s lockout section and
+`simulation/scenarios/test_end_to_end.py::test_auth_lockout_after_repeated_failures`
+for how this is exercised.
 """
 from __future__ import annotations
 
